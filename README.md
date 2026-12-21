@@ -9,6 +9,8 @@ recording.
 
 It does one thing only: renaming speakers. The spoken text itself is never changed.
 
+![SaysWho with a fictional team meeting: speaker cards on the left, the turns in the middle and the colour-coded timeline on the right](docs/screenshot.jpg)
+
 ## Features
 
 - **Listen per speaker.** Each speaker card plays a characteristic fragment (long, clear turns first). Click
