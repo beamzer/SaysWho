@@ -1,0 +1,4 @@
+/* Dutch names for the document types in Info.plist. */
+"VoxScriber transcript" = "VoxScriber-transcript";
+"Audio recording" = "Audio-opname";
+"NSHumanReadableCopyright" = "Sprekers benoemen in VoxScriber-transcripten";

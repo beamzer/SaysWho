@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>SaysWho</string>
+    <key>CFBundleDisplayName</key><string>SaysWho</string>
+    <key>CFBundleIdentifier</key><string>io.github.beamzer.SaysWho</string>
+    <key>CFBundleExecutable</key><string>SaysWho</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array><string>en</string><string>nl</string></array>
+    <key>LSMinimumSystemVersion</key><string>13.0</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSHumanReadableCopyright</key><string>Name the speakers in VoxScriber transcripts</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key><string>VoxScriber transcript</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>CFBundleTypeExtensions</key>
+            <array><string>md</string><string>json</string><string>txt</string><string>srt</string><string>vtt</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Audio recording</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>CFBundleTypeExtensions</key>
+            <array><string>m4a</string><string>mp3</string><string>wav</string><string>aac</string><string>flac</string><string>aif</string><string>aiff</string><string>caf</string><string>mp4</string><string>mov</string><string>m4v</string><string>ogg</string><string>opus</string></array>
+        </dict>
+    </array>
+</dict>
+</plist>

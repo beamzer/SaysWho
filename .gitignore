@@ -1,0 +1,13 @@
+build/
+.DS_Store
+*.xcuserstate
+.swiftpm/
+.build/
+# Never commit recordings or transcripts
+*.m4a
+*.mp3
+*.wav
+*.original
+*.origineel
+*.speakers.json
+*.sprekers.json

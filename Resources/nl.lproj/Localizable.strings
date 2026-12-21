@@ -1,0 +1,117 @@
+/* Dutch (Nederlands). Keys are the English source strings. Check coverage with scripts/check-localizations.py. */
+
+/* App and menus */
+"SaysWho" = "SaysWho";
+"Open…" = "Open…";
+"Save" = "Opslaan";
+"Playback" = "Afspelen";
+"Play / Pause (Space)" = "Afspelen / pauze (spatie)";
+"Back 5 Seconds" = "5 seconden terug";
+"Forward 5 Seconds" = "5 seconden vooruit";
+"Show All Turns" = "Toon alle beurten";
+
+/* Open and save */
+"Open a VoxScriber transcript or recording" = "Open een VoxScriber-transcript of opname";
+"Choose the .md, .json, .txt, .srt or .vtt file from VoxScriber, or the audio recording itself." = "Kies het .md-, .json-, .txt-, .srt- of .vtt-bestand van VoxScriber, of de audio-opname zelf.";
+"Choose the audio recording for this transcript" = "Kies de audio-opname bij dit transcript";
+"Saved to %@" = "Opgeslagen in %@";
+"Saving failed: %@" = "Opslaan mislukt: %@";
+"Do you want to save the speaker names?" = "Wil je de sprekernamen opslaan?";
+"You assigned names that are not in the transcript files yet." = "Je hebt namen toegekend die nog niet in de transcriptbestanden staan.";
+"Cancel" = "Annuleer";
+"Don’t Save" = "Niet opslaan";
+"Unsupported file type: %@" = "Bestandstype wordt niet ondersteund: %@";
+"No speaker turns found in %@. Is this a VoxScriber transcript?" = "Geen sprekersegmenten gevonden in %@. Is dit een VoxScriber-transcript?";
+
+/* Main window */
+"Unsaved changes" = "Niet opgeslagen wijzigingen";
+"Open" = "Open";
+"Open another transcript (⌘O)" = "Open een ander transcript (⌘O)";
+"Write the names into all transcript files (⌘S)" = "Schrijf de namen in alle transcriptbestanden (⌘S)";
+"Search text, e.g. “my name is”" = "Zoek in tekst, bv. “ik ben”";
+"Something went wrong" = "Er ging iets mis";
+"OK" = "OK";
+
+/* Start screen */
+"Open a VoxScriber transcript. Listen to a fragment of each speaker and replace SPEAKER_00, SPEAKER_01 … with the real names." = "Open een transcript van VoxScriber. Je hoort per spreker een fragment en vervangt SPEAKER_00, SPEAKER_01 … door de echte namen.";
+"Open Transcript or Recording…" = "Open transcript of opname…";
+"or drop a .txt, .json, .md or audio file here" = "of sleep een .txt-, .json-, .md- of audiobestand hierheen";
+"Recent" = "Recent";
+"Tip: let VoxScriber also write JSON for exact fragments:" = "Tip: laat VoxScriber ook JSON maken voor exacte fragmenten:";
+
+/* Banners */
+"No audio file found for “%@”. Choose the recording to be able to listen to fragments." = "Geen audiobestand gevonden bij “%@”. Kies de opname om fragmenten te kunnen beluisteren.";
+"Choose Audio File…" = "Kies audiobestand…";
+"This transcript has no timestamps (.md only). Fragment positions are estimated and can be far off; use ±5 s in the player bar if needed." = "Dit transcript heeft geen tijdcodes (alleen .md). De fragmentposities zijn geschat en kunnen flink afwijken; gebruik zo nodig ±5 s in de spelerbalk.";
+"Create Exact Timestamps…" = "Exacte tijdcodes maken…";
+"TXT only has whole seconds. With short turns (“Yes.”) you sometimes still hear the previous speaker. Let VoxScriber also write JSON for exact times; the app then uses it automatically." = "TXT bevat alleen hele seconden. Bij korte beurten (“Ja.”) hoor je soms nog de vorige spreker. Laat VoxScriber ook JSON maken voor exacte tijden; die gebruikt de app dan automatisch.";
+"Create JSON…" = "JSON laten maken…";
+
+/* Speakers panel */
+"Speakers" = "Sprekers";
+"%lld of %lld named" = "%lld van %lld benoemd";
+"Two labels with the same name are merged into one person." = "Twee labels met dezelfde naam worden samengevoegd tot één persoon.";
+"Saving updates all VoxScriber files of this recording; the original is kept as .original." = "Opslaan past alle VoxScriber-bestanden van deze opname aan; het origineel blijft bewaard als .original.";
+"Clear All Names" = "Alle namen wissen";
+"Number of turns and total speaking time" = "Aantal beurten en totale spreektijd";
+"Name of this person" = "Naam van deze persoon";
+"Choose a previously used name" = "Kies een eerder gebruikte naam";
+"Pause" = "Pauze";
+"Listen" = "Beluister";
+"Another Fragment" = "Ander fragment";
+"Play another (shorter) fragment of this speaker" = "Speel een ander (korter) fragment van deze spreker";
+"Show only this speaker’s turns" = "Toon alleen de beurten van deze spreker";
+"Same person as %@" = "Zelfde persoon als %@";
+
+/* Name menu */
+"Same Person As …" = "Zelfde persoon als …";
+"Previously Used" = "Eerder gebruikt";
+"Type a Name…" = "Naam typen…";
+"Clear Name (Back to %@)" = "Naam wissen (terug naar %@)";
+"Forget a Previously Used Name" = "Vergeet eerder gebruikte naam";
+"Click to assign a name to %@" = "Klik om een naam toe te kennen aan %@";
+
+/* Turns list */
+"Turns" = "Beurten";
+"Only %@" = "Alleen %@";
+"%lld of %lld" = "%lld van %lld";
+"Space = play/pause · double-click = play turn" = "Spatie = afspelen/pauze · dubbelklik = beurt afspelen";
+"Play" = "Afspelen";
+"Show Only Turns of %@" = "Alleen beurten van %@ tonen";
+"Play this turn" = "Speel deze beurt af";
+
+/* Timeline */
+"Timeline: hover for a preview, click to jump to that moment" = "Tijdlijn: beweeg erover voor een voorbeeld, klik om naar dat moment te springen";
+"Click to jump here" = "Klik om hiernaartoe te springen";
+
+/* Player bar */
+"Back 5 seconds (⌘←)" = "5 seconden terug (⌘←)";
+"Play / pause (Space)" = "Afspelen / pauze (spatie)";
+"Forward 5 seconds (⌘→)" = "5 seconden vooruit (⌘→)";
+"0.75×" = "0,75×";
+"1.25×" = "1,25×";
+"1.5×" = "1,5×";
+"Playback speed" = "Afspeelsnelheid";
+"Other Audio File…" = "Ander audiobestand…";
+
+/* Transcribe again */
+"Create Exact Timestamps" = "Exacte tijdcodes maken";
+"VoxScriber processes the recording again and now also writes a JSON file with the start and end time of every turn. Speaker detection may come out slightly differently; you assign the names again afterwards." = "VoxScriber verwerkt de opname opnieuw en maakt nu ook een JSON-bestand met de begin- en eindtijd van elke beurt. De sprekerherkenning kan daarbij iets anders uitvallen; je kent de namen daarna opnieuw toe.";
+"The same kinds of files as now are created (%@), plus JSON. The current files of “%@” are first moved to a subfolder “(old version …)”; nothing is lost." = "Er worden dezelfde soorten bestanden gemaakt als er nu zijn (%@), plus JSON. De huidige bestanden van “%@” worden eerst verplaatst naar een submap “(oude versie …)”; er gaat niets verloren.";
+"Language" = "Taal";
+"automatic, or e.g. en, nl" = "automatisch, of bv. nl, en";
+"Model" = "Model";
+"Number of speakers (optional)" = "Aantal sprekers (optioneel)";
+"automatic" = "automatisch";
+"VoxScriber output appears here." = "Uitvoer van VoxScriber verschijnt hier.";
+"Working… this can take several minutes." = "Bezig… dit kan enkele minuten duren.";
+"Stop" = "Stop";
+"Close" = "Sluit";
+"Start" = "Start";
+"Could not start VoxScriber: %@" = "Kon VoxScriber niet starten: %@";
+"VoxScriber stopped (code %lld). Nothing was changed." = "VoxScriber is gestopt (code %lld). Er is niets aangepast.";
+"No JSON output found. Nothing was changed." = "Geen JSON-uitvoer gevonden. Er is niets aangepast.";
+"%@ (old version %@)" = "%@ (oude versie %@)";
+"Old files moved to: %@" = "Oude bestanden verplaatst naar: %@";
+"Done. The transcript has been reloaded, now with exact timestamps." = "Klaar. Het transcript is opnieuw geladen, nu met exacte tijdcodes.";
+"Error while placing the new files: %@" = "Fout bij het plaatsen van de nieuwe bestanden: %@";
