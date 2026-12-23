@@ -7,7 +7,10 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    # macOS 27 with the macOS 27.3 SDK: the SDK decides which system look (buttons, toolbar) the app gets.
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
       - name: Build, test and check translations
