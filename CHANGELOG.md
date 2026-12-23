@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org). The section of a version becomes its release notes.
 
+## 1.0.1
+
+- The downloadable app now has the current macOS look (buttons, toolbar and search field) on recent macOS versions. It is built with the macOS 27 SDK; nothing else changed.
+
 ## 1.0.0
 
 First release.
