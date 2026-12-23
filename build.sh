@@ -25,9 +25,12 @@ build/make_icon build/icon.iconset
 iconutil -c icns build/icon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+# The version is set in one place: CFBundleShortVersionString in Resources/Info.plist.
+VERSION=$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)
+plutil -replace CFBundleVersion -string "$VERSION" "$APP/Contents/Info.plist"
 cp -R Resources/*.lproj "$APP/Contents/Resources/"
 codesign --force --sign - "$APP" >/dev/null 2>&1
-echo "▸ Built: $APP"
+echo "▸ Built: $APP ($VERSION)"
 
 if [[ "${1:-}" == "--install" ]]; then
   rm -rf /Applications/SaysWho.app

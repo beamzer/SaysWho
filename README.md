@@ -31,11 +31,20 @@ It does one thing only: renaming speakers. The spoken text itself is never chang
 ## Requirements
 
 - macOS 13 Ventura or later on Apple Silicon
-- Xcode **or** just the Command Line Tools (`xcode-select --install`) to build
 - [VoxScriber](https://github.com/dparedesi/voxscriber) for the transcripts (and for the optional
   “Create exact timestamps” feature, which runs `voxscriber` from your login shell)
 
-## Build and install
+## Install
+
+1. Download the zip from the [latest release](https://github.com/beamzer/SaysWho/releases/latest), unzip it and move
+   `SaysWho.app` to your Applications folder.
+2. Open it. The app is not notarized by Apple, so macOS blocks a downloaded copy the first time. Go to
+   **System Settings → Privacy & Security**, scroll down and click **Open Anyway** (on macOS 13 and 14 you can also
+   right-click the app and choose **Open**).
+
+## Build it yourself
+
+You need Xcode **or** just the Command Line Tools (`xcode-select --install`). An app you build locally is not blocked.
 
 ```bash
 git clone https://github.com/beamzer/SaysWho.git
@@ -45,9 +54,6 @@ cd SaysWho
 
 `build.sh` runs the tests, checks the translations, compiles the app with `swiftc`, draws the icon and signs the
 app ad hoc. Without `--install` the app is left in `build/SaysWho.app`.
-
-Because the app is not notarized, macOS may refuse to open a copy that was downloaded instead of built
-locally. In that case, right-click the app, choose **Open**, and confirm.
 
 ## Usage
 
@@ -80,6 +86,20 @@ The source language is English: the English text in the code is the key. Each tr
 1. Copy `Resources/nl.lproj` to `Resources/<code>.lproj` and translate the right-hand side of every line.
 2. Add the language code to `CFBundleLocalizations` in `Resources/Info.plist`.
 3. Run `scripts/check-localizations.py`; it lists missing, unused and mismatched strings.
+
+## Releasing
+
+GitHub Actions builds and publishes a release when a version tag is pushed:
+
+1. Set the new version in `CFBundleShortVersionString` in `Resources/Info.plist`.
+2. Add a `## <version>` section to `CHANGELOG.md`; it becomes the release notes.
+3. Commit, then push the commit and a matching tag:
+
+   ```bash
+   git tag v1.2.3 && git push origin main v1.2.3
+   ```
+
+The workflow stops if the tag and the version differ, or if the changelog section is missing.
 
 ## Project layout
 
