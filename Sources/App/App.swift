@@ -21,10 +21,10 @@ struct SaysWhoApp: App {
                     .keyboardShortcut("s")
             }
             CommandMenu("Playback") {
-                Button("Play / Pause (Space)") { AppModel.shared.togglePlaySelected() }
-                Button("Back 5 Seconds") { AppModel.shared.player.skip(-5) }
+                Button("Play / Pause (Space)") { AppModel.shared.togglePlayback() }
+                Button("Back 5 Seconds") { AppModel.shared.skip(-5) }
                     .keyboardShortcut(.leftArrow, modifiers: .command)
-                Button("Forward 5 Seconds") { AppModel.shared.player.skip(5) }
+                Button("Forward 5 Seconds") { AppModel.shared.skip(5) }
                     .keyboardShortcut(.rightArrow, modifiers: .command)
                 Divider()
                 Button("Show All Turns") { AppModel.shared.filterLabel = nil }
@@ -46,7 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                   NSApp.keyWindow?.attachedSheet == nil,
                   MainActor.assumeIsolated({ AppModel.shared.project != nil && !AppModel.shared.showRetranscribe })
             else { return event }
-            MainActor.assumeIsolated { AppModel.shared.togglePlaySelected() }
+            MainActor.assumeIsolated { AppModel.shared.togglePlayback() }
             return nil
         }
     }

@@ -24,13 +24,27 @@ final class AppModel: ObservableObject {
     @Published var focusRequest: String?
     @Published var dropTargeted = false
     /// Asks the list to scroll to this segment.
-    @Published var scrollRequest: Int?
+    @Published var scrollRequest: ScrollRequest?
+    /// Show the full text of every turn instead of the first three lines.
+    @Published var expandAll = UserDefaults.standard.bool(forKey: "expandAll") {
+        didSet {
+            UserDefaults.standard.set(expandAll, forKey: "expandAll")
+            // All rows change height; keep the turn you were at in view.
+            if let id = player.playingSegmentID ?? selectedSegmentID { scrollRequest = ScrollRequest(id: id) }
+        }
+    }
     @Published private(set) var knownNames: [String] = UserDefaults.standard.stringArray(forKey: "knownNames") ?? []
 
     let player = AudioPlayer()
     private var sampleIndex: [String: Int] = [:]
 
-    private init() {}
+    /// The selection that playback already reached. If the user has selected another turn since, the play button
+    /// starts there; otherwise it continues from the current position.
+    private var playedSelection: Int?
+
+    private init() {
+        player.follow = { [weak self] time in self?.follow(time) }
+    }
 
     // MARK: Opening
 
@@ -58,6 +72,7 @@ final class AppModel: ObservableObject {
             isDirty = false
             filterLabel = nil
             selectedSegmentID = nil
+            playedSelection = nil
             searchText = ""
             sampleIndex = [:]
             NSDocumentController.shared.noteNewRecentDocumentURL(url)
@@ -212,11 +227,16 @@ final class AppModel: ObservableObject {
     func jump(to seg: Segment) {
         if filterLabel != nil && filterLabel != seg.label { filterLabel = nil }
         selectedSegmentID = seg.id
-        scrollRequest = seg.id
-        playRange(seg)
+        scrollRequest = ScrollRequest(id: seg.id)
+        if player.isContinuous && player.isPlaying {
+            player.playContinuously(from: seg.start)     // already listening on: keep doing that from here
+        } else {
+            playRange(seg)
+        }
     }
 
     private func playRange(_ seg: Segment, maxLength: Double? = nil) {
+        playedSelection = seg.id
         let p = project
         let preRoll: Double
         let end: Double
@@ -243,25 +263,56 @@ final class AppModel: ObservableObject {
         sampleIndex[label] = i + 1
         let seg = candidates[i]
         selectedSegmentID = seg.id
-        scrollRequest = seg.id
+        scrollRequest = ScrollRequest(id: seg.id)
         playRange(seg, maxLength: 12)
     }
 
-    func togglePlaySelected() {
-        if player.playingSegmentID != nil {
-            player.togglePause()
-        } else if let id = selectedSegmentID, let seg = segments.first(where: { $0.id == id }) {
-            play(seg)
-        } else if let first = visibleSegments.first {
-            play(first)
+    /// The play button in the player bar and the space bar: plays on through the recording while the list follows.
+    func togglePlayback() {
+        if player.isPlaying {
+            player.pause()
+        } else if selectedSegmentID != playedSelection,
+                  let seg = segments.first(where: { $0.id == selectedSegmentID }) {
+            player.playContinuously(from: seg.start)
+        } else if player.currentTime >= player.duration - 0.2 {
+            player.playContinuously(from: 0)
+        } else {
+            player.playContinuously(from: player.currentTime)
         }
+    }
+
+    /// Moves the playback position (slider, ±5 s); the play button continues from there.
+    func seek(to time: Double) {
+        playedSelection = selectedSegmentID
+        player.seek(to: time)
+    }
+
+    func skip(_ delta: Double) {
+        playedSelection = selectedSegmentID
+        player.skip(delta)
+    }
+
+    /// While playing continuously: selects the turn being spoken and brings it into view when it changes.
+    private func follow(_ time: Double) -> Int? {
+        guard let seg = segments.turn(at: time) else { return nil }
+        if seg.id != player.playingSegmentID {
+            selectedSegmentID = seg.id
+            playedSelection = seg.id
+            scrollRequest = ScrollRequest(id: seg.id, following: true)
+        }
+        return seg.id
     }
 
     var currentSegment: Segment? {
         if let id = player.playingSegmentID { return segments.first { $0.id == id } }
-        let t = player.currentTime
-        return segments.first { t >= $0.start && t < $0.end }
+        return segments.turn(at: player.currentTime)
     }
+}
+
+struct ScrollRequest: Equatable {
+    let id: Int
+    /// Following the audio: move along smoothly and keep the text that comes next in view.
+    var following = false
 }
 
 extension Double {

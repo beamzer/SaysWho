@@ -74,6 +74,8 @@
 /* Turns list */
 "Turns" = "Beurten";
 "Only %@" = "Alleen %@";
+"Expand All" = "Alles uitklappen";
+"Show the full text of all turns" = "Toon de volledige tekst van alle beurten";
 "%lld of %lld" = "%lld van %lld";
 "Space = play/pause · double-click = play turn" = "Spatie = afspelen/pauze · dubbelklik = beurt afspelen";
 "Play" = "Afspelen";
@@ -86,7 +88,7 @@
 
 /* Player bar */
 "Back 5 seconds (⌘←)" = "5 seconden terug (⌘←)";
-"Play / pause (Space)" = "Afspelen / pauze (spatie)";
+"Play on from here, the list follows (Space)" = "Speel vanaf hier door, de lijst loopt mee (spatie)";
 "Forward 5 seconds (⌘→)" = "5 seconden vooruit (⌘→)";
 "0.75×" = "0,75×";
 "1.25×" = "1,25×";

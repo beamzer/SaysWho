@@ -177,6 +177,14 @@ check(fm.fileExists(atPath: dir4.appendingPathComponent("old.speakers.json").pat
       && !fm.fileExists(atPath: dir4.appendingPathComponent("old.sprekers.json").path), "legacy: sidecar renamed to .speakers.json")
 check(try! String(contentsOf: dir4.appendingPathComponent("old.md"), encoding: .utf8).contains("**Piet:** Hi Jan."), "legacy: names applied")
 
+print("Following playback")
+let turns = [Segment(id: 0, label: "A", text: "", start: 1, end: 4), Segment(id: 1, label: "B", text: "", start: 6, end: 9),
+             Segment(id: 2, label: "A", text: "", start: 9, end: 12)]
+check(turns.turn(at: 0.5) == nil && [Segment]().turn(at: 3) == nil, "no turn before the first one or in an empty list")
+check(turns.turn(at: 1)?.id == 0 && turns.turn(at: 9)?.id == 2, "a turn begins exactly at its start time")
+check(turns.turn(at: 5)?.id == 0, "a pause still belongs to the previous turn")
+check(turns.turn(at: 99)?.id == 2, "after the end: the last turn")
+
 try? FileManager.default.removeItem(at: dir)
 print(failures == 0 ? "\nAll tests passed" : "\n\(failures) test(s) failed")
 exit(failures == 0 ? 0 : 1)

@@ -11,6 +11,19 @@ struct Segment: Identifiable, Hashable {
     var end: Double          // seconds
 }
 
+extension Array where Element == Segment {
+    /// The turn being spoken at `time`: the last one that has started. In a pause between two turns that is still
+    /// the previous one; before the first turn it is `nil`. Expects the turns in order of start time.
+    func turn(at time: Double) -> Segment? {
+        var low = 0, high = count
+        while low < high {
+            let mid = (low + high) / 2
+            if self[mid].start <= time { low = mid + 1 } else { high = mid }
+        }
+        return low > 0 ? self[low - 1] : nil
+    }
+}
+
 /// Supported VoxScriber output formats, in order of preference as the source of timestamps.
 enum TranscriptFormat: String, CaseIterable {
     case json, srt, vtt, txt, md

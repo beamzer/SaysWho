@@ -15,7 +15,11 @@ It does one thing only: renaming speakers. The spoken text itself is never chang
 
 - **Listen per speaker.** Each speaker card plays a characteristic fragment (long, clear turns first). Click
   again for another fragment.
-- **Every turn is playable.** Double-click a turn, or press Space, to hear exactly that piece of the recording.
+- **Every turn is playable.** Double-click a turn, or click its play button, to hear exactly that piece of the
+  recording.
+- **Listen on and read along.** The play button at the bottom left (or Space) plays on through the recording, while
+  the list follows and highlights the turn you hear.
+- **Expand All** shows the full text of every turn at once.
 - **Timeline bar.** A strip next to the list shows one coloured stripe per turn. Hover to see the time, speaker
   and first words; click to jump there.
 - **Merge speakers.** Diarization sometimes splits one person in two. Give both labels the same name and

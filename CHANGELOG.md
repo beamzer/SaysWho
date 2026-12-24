@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org). The section of a version becomes its release notes.
 
+## 1.1.0
+
+- The play button at the bottom left and the space bar now play on through the recording, and the list follows the turn you hear. The play button of a single turn still stops at the end of that turn.
+- New **Expand All** switch above the list shows the full text of all turns.
+- Fixed: a fragment started while something else was playing could fail to play or stop at the wrong moment.
+- Fixed: the play button now returns to "play" at the end of the recording.
+
 ## 1.0.1
 
 - The downloadable app now has the current macOS look (buttons, toolbar and search field) on recent macOS versions. It is built with the macOS 27 SDK; nothing else changed.

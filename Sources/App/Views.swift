@@ -363,10 +363,17 @@ struct SegmentList: View {
                     .buttonStyle(.borderless)
                     .controlSize(.small)
                 }
+                Toggle(isOn: $model.expandAll) {
+                    Label("Expand All", systemImage: model.expandAll ? "checkmark" : "arrow.up.and.down.text.horizontal")
+                }
+                .toggleStyle(.button)
+                .controlSize(.small)
+                .fixedSize()
+                .help("Show the full text of all turns")
                 Spacer()
                 Text("\(visible.count) of \(model.segments.count)").font(.callout).foregroundStyle(.secondary)
                 Text("Space = play/pause · double-click = play turn")
-                    .font(.caption).foregroundStyle(.tertiary)
+                    .font(.caption).foregroundStyle(.tertiary).lineLimit(1)
             }
             .padding(.horizontal, 14).padding(.vertical, 8)
             Divider()
@@ -386,14 +393,26 @@ struct SegmentList: View {
                 } primaryAction: { ids in
                     if let id = ids.first, let seg = model.segments.first(where: { $0.id == id }) { model.play(seg) }
                 }
-                .onChange(of: model.scrollRequest) { id in
-                    guard let id else { return }
-                    model.scrollRequest = nil
+                .onChange(of: model.scrollRequest) { request in
+                    guard let request else { return }
+                    let id = request.id
+                    // Following: near the top, so you can read ahead. Otherwise in the middle.
+                    let anchor = request.following ? UnitPoint(x: 0.5, y: 0.15) : .center
                     // A long List with rows of varying height misjudges the position at first; correct twice
                     // more once the rows around the target have been laid out.
-                    proxy.scrollTo(id, anchor: .center)
-                    for delay in [0.08, 0.25] {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { proxy.scrollTo(id, anchor: .center) }
+                    if request.following {
+                        withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(id, anchor: anchor) }
+                    } else {
+                        proxy.scrollTo(id, anchor: anchor)
+                    }
+                    for delay in request.following ? [0.4] : [0.08, 0.25] {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                            guard model.scrollRequest == request else { return }     // there is a newer target
+                            proxy.scrollTo(id, anchor: anchor)
+                        }
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        if model.scrollRequest == request { model.scrollRequest = nil }
                     }
                 }
             }
@@ -431,7 +450,7 @@ struct SegmentRow: View {
                     }
                 }
                 Text(segment.text)
-                    .lineLimit(isSelected || playing ? nil : 3)
+                    .lineLimit(model.expandAll || isSelected || playing ? nil : 3)
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -477,20 +496,20 @@ struct PlayerBar: View {
     var body: some View {
         VStack(spacing: 6) {
             HStack(spacing: 12) {
-                Button { player.skip(-5) } label: { Image(systemName: "gobackward.5") }
+                Button { model.skip(-5) } label: { Image(systemName: "gobackward.5") }
                     .help("Back 5 seconds (⌘←)")
-                Button { model.togglePlaySelected() } label: {
+                Button { model.togglePlayback() } label: {
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").frame(width: 18)
                 }
-                .help("Play / pause (Space)")
-                Button { player.skip(5) } label: { Image(systemName: "goforward.5") }
+                .help("Play on from here, the list follows (Space)")
+                Button { model.skip(5) } label: { Image(systemName: "goforward.5") }
                     .help("Forward 5 seconds (⌘→)")
                 Text("\(clock.currentTime.clock) / \(player.duration.clock)")
                     .font(.system(.callout, design: .monospaced))
                     .foregroundStyle(.secondary)
                     .frame(minWidth: 120)
                 Slider(value: Binding(get: { min(clock.currentTime, max(player.duration, 0.01)) },
-                                      set: { player.seek(to: $0) }),
+                                      set: { model.seek(to: $0) }),
                        in: 0...max(player.duration, 0.01))
                 Picker("", selection: $player.rate) {
                     Text("0.75×").tag(Float(0.75))

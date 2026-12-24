@@ -18,18 +18,32 @@ final class AudioPlayer: ObservableObject {
         didSet { if isPlaying { player.rate = rate } }
     }
 
+    /// Playing on through the recording, instead of stopping at the end of one fragment.
+    @Published private(set) var isContinuous = false
+    /// While playing continuously: called with the playback time, returns the turn to highlight.
+    var follow: ((Double) -> Int?)?
+
     let clock = PlaybackClock()
     var currentTime: Double { clock.currentTime }
 
     private let player = AVPlayer()
     private var stopAt: Double?
+    /// While jumping, time updates may still report the old position; those must not stop or move anything.
+    private var isSeeking = false
+    private var seekCount = 0
     private var observer: Any?
+    private var endObserver: Any?
 
     init() {
         player.automaticallyWaitsToMinimizeStalling = false
         observer = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.05, preferredTimescale: 600),
                                                   queue: .main) { [weak self] time in
             MainActor.assumeIsolated { self?.tick(time.seconds) }
+        }
+        endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: nil,
+                                                             queue: .main) { [weak self] note in
+            let item = note.object as? AVPlayerItem
+            MainActor.assumeIsolated { self?.reachedEnd(of: item) }
         }
     }
 
@@ -58,17 +72,41 @@ final class AudioPlayer: ObservableObject {
         let from = max(0, start - preRoll)
         var until = end
         if let m = maxLength { until = min(until ?? .infinity, start + m) }
+        isContinuous = false
         stopAt = until
         playingSegmentID = segmentID
-        clock.currentTime = from
+        begin(at: from)
+    }
+
+    /// Plays from `time` to the end of the recording; `follow` keeps the highlighted turn up to date.
+    func playContinuously(from time: Double) {
+        guard isLoaded else { return }
+        isContinuous = true
+        stopAt = nil
+        let from = min(max(0, time), max(duration, 0))
+        playingSegmentID = nil      // so `follow` also brings the turn back into view when resuming
+        playingSegmentID = follow?(from)
+        begin(at: from)
+    }
+
+    private func begin(at from: Double) {
         player.pause()
-        player.seek(to: CMTime(seconds: from, preferredTimescale: 600),
-                    toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] done in
-            guard done else { return }
+        isPlaying = true
+        move(to: from)
+    }
+
+    /// Jumps to exactly `time`; playback starts or continues there if `isPlaying` is (still) set.
+    private func move(to time: Double) {
+        seekCount += 1
+        let current = seekCount
+        isSeeking = true
+        clock.currentTime = time
+        player.seek(to: CMTime(seconds: time, preferredTimescale: 600),
+                    toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
             Task { @MainActor in
-                guard let self, self.playingSegmentID == segmentID else { return }
-                self.player.rate = self.rate
-                self.isPlaying = true
+                guard let self, self.seekCount == current else { return }     // there is a newer jump
+                self.isSeeking = false
+                if self.isPlaying { self.player.rate = self.rate }
             }
         }
     }
@@ -79,8 +117,8 @@ final class AudioPlayer: ObservableObject {
             pause()
         } else {
             if let s = stopAt, currentTime >= s - 0.05 { stopAt = nil }
-            player.rate = rate
             isPlaying = true
+            if !isSeeking { player.rate = rate }
         }
     }
 
@@ -90,30 +128,30 @@ final class AudioPlayer: ObservableObject {
     }
 
     func stop() {
+        seekCount += 1
+        isSeeking = false
         player.pause()
         isPlaying = false
+        isContinuous = false
         stopAt = nil
         playingSegmentID = nil
     }
 
-    /// Free seeking; the current fragment is released.
+    /// Free seeking; the current fragment is released and playback, if any, continues from there.
     func seek(to t: Double) {
         guard isLoaded else { return }
+        isContinuous = true
         stopAt = nil
         playingSegmentID = nil
-        let clamped = min(max(0, t), max(duration, 0))
-        clock.currentTime = clamped
-        player.seek(to: CMTime(seconds: clamped, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
+        move(to: min(max(0, t), max(duration, 0)))
     }
 
     func skip(_ delta: Double) {
-        let wasPlaying = isPlaying
         seek(to: currentTime + delta)
-        if wasPlaying { player.rate = rate }
     }
 
     private func tick(_ t: Double) {
-        guard t.isFinite else { return }
+        guard t.isFinite, !isSeeking else { return }
         clock.currentTime = t
         if let s = stopAt, t >= s {
             player.pause()
@@ -121,9 +159,14 @@ final class AudioPlayer: ObservableObject {
             stopAt = nil
             playingSegmentID = nil
         }
-        if isPlaying && player.rate == 0 && duration > 0 && t >= duration - 0.1 {
-            isPlaying = false
-            playingSegmentID = nil
-        }
+        if isContinuous && isPlaying, let id = follow?(t), id != playingSegmentID { playingSegmentID = id }
+    }
+
+    private func reachedEnd(of item: AVPlayerItem?) {
+        guard let item, item === player.currentItem, !isSeeking else { return }
+        clock.currentTime = duration
+        isPlaying = false
+        stopAt = nil
+        playingSegmentID = nil
     }
 }
